@@ -1,0 +1,5 @@
+1. Backup V2. Run ONLY supabase/upgrade_v35.sql in Supabase SQL Editor.
+2. Upload extracted app, public, supabase and package.json to existing GitHub root. Keep existing environment variables.
+3. Wait for Vercel Ready. Sign in on main page, click Open V3.5 Enterprise Workspace.
+4. Enter workspace, edit, Save cloud; reload and Load cloud to test.
+5. AI Drawing and existing V2 records remain on main page. They are not automatically transferred into V3.5 QTO. One snapshot per user, manual save/load, no team sharing. Export JSON before replacing snapshot. Do not use real confidential drawings until security and calculations are tested.
