@@ -1,0 +1,7 @@
+UPGRADE V2 — Existing deployment
+1. Extract ZIP. Upload app folder (all contents) and package.json to existing GitHub repository root, replacing matching files. Commit to main.
+2. Do not upload real .env files or API keys. Keep existing Vercel environment variables. Do not rerun setup.sql on existing database; no schema changes needed.
+3. Wait for Vercel Ready, then refresh website Ctrl+F5. Login and open AI Drawing.
+4. Enter project reference, choose PDF <=3 MB, Analyze PDF. Verify each draft quantity, fill rate (0 only intentionally unpriced), tick reviewed rows and save. Existing daily quota 3 requests/account remains.
+5. Rate matching uses exact item name, category and unit from your own rate library. No official JKR/JPS rates supplied. CSV opens in Excel; print dialog saves PDF. No native XLSX or dedicated PDF report.
+6. Use nonconfidential test drawings. AI quantities are drafts, not certified measurements. Existing records are not migrated or deleted. No shared team workspace added.
