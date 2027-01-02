@@ -1,0 +1,22 @@
+create table if not exists public.projects (id uuid primary key default gen_random_uuid(), owner uuid not null references auth.users(id) on delete cascade, name text not null, measurements jsonb not null default '[]', updated_at timestamptz not null default now());
+alter table public.projects enable row level security;
+drop policy if exists "Owner only" on public.projects;
+create policy "Owner only" on public.projects for all to authenticated using (auth.uid() = owner) with check (auth.uid() = owner);
+create table if not exists public.project_members(project_id uuid references public.projects(id) on delete cascade,user_id uuid references auth.users(id) on delete cascade,email text not null,role text not null check(role in ('viewer','editor')),primary key(project_id,user_id));
+alter table public.project_members enable row level security;
+create or replace function public.project_access(p uuid, edit boolean default false) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.projects where id=p and owner=auth.uid()) or exists(select 1 from public.project_members where project_id=p and user_id=auth.uid() and (not edit or role='editor')) $$;
+revoke all on function public.project_access(uuid,boolean) from public;
+grant execute on function public.project_access(uuid,boolean) to authenticated;
+drop policy if exists "Shared read" on public.projects;
+create policy "Shared read" on public.projects for select to authenticated using(public.project_access(id,false));
+drop policy if exists "Shared edit" on public.projects;
+create policy "Shared edit" on public.projects for update to authenticated using(public.project_access(id,true)) with check(public.project_access(id,true));
+drop policy if exists "Member read" on public.project_members;
+create policy "Member read" on public.project_members for select to authenticated using(public.project_access(project_id,false));
+create or replace function public.set_project_member(p_project uuid,p_email text,p_role text) returns void language plpgsql security definer set search_path='' as $$ declare uid uuid; begin if not exists(select 1 from public.projects where id=p_project and owner=auth.uid()) then raise exception 'Owner required'; end if; select id into uid from auth.users where lower(email)=lower(trim(p_email)); if uid is null then raise exception 'Account not found'; end if; if p_role='remove' then delete from public.project_members where project_id=p_project and user_id=uid; elsif p_role in ('viewer','editor') then insert into public.project_members values(p_project,uid,lower(trim(p_email)),p_role) on conflict(project_id,user_id) do update set role=excluded.role; else raise exception 'Invalid role'; end if; end $$;
+revoke all on function public.set_project_member(uuid,text,text) from public;
+grant execute on function public.set_project_member(uuid,text,text) to authenticated;
+-- Prevent editors from transferring ownership.
+create or replace function public.keep_project_owner() returns trigger language plpgsql set search_path='' as $$ begin if new.owner is distinct from old.owner then raise exception 'Owner cannot change'; end if; return new; end $$;
+drop trigger if exists keep_project_owner on public.projects;
+create trigger keep_project_owner before update on public.projects for each row execute function public.keep_project_owner();

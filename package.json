@@ -1,16 +1,19 @@
 {
-  "name": "anif-construction-pro",
-  "version": "3.6.0",
+  "name": "anif-construction-takeoff-pro",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "postinstall": "node -e \"require('fs').copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')\""
   },
   "dependencies": {
     "next": "^15.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@supabase/supabase-js": "^2.49.0"
+    "@supabase/supabase-js": "^2.49.0",
+    "pdfjs-dist": "4.10.38",
+    "xlsx": "^0.18.5"
   }
 }
